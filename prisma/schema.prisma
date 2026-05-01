@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String?   @unique
+  name          String?
+  image         String?
+  guestId       String?   @unique
+  totalPoints   Int       @default(0)
+  gamesPlayed   Int       @default(0)
+  lastGameAt    DateTime?
+  createdAt     DateTime  @default(now())
+  games         Game[]
+  reports       Report[]
+}
+
+model Location {
+  id          String   @id @default(cuid())
+  imageUrl    String
+  city        String
+  country     String
+  continent   String
+  latitude    Float
+  longitude   Float
+  difficulty  Int      @default(1)
+  source      String
+  sourceId    String?
+  attribution String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  rounds      Round[]
+  reports     Report[]
+
+  @@unique([source, sourceId])
+  @@index([city, country])
+  @@index([active])
+}
+
+model Game {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  score       Int       @default(0)
+  completed   Boolean   @default(false)
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  rounds      Round[]
+
+  @@index([userId, completed])
+}
+
+model Round {
+  id            String    @id @default(cuid())
+  gameId        String
+  game          Game      @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  locationId    String
+  location      Location  @relation(fields: [locationId], references: [id])
+  options       String
+  correctAnswer String
+  userAnswer    String?
+  isCorrect     Boolean?
+  roundNumber   Int
+  answeredAt    DateTime?
+
+  @@index([gameId, roundNumber])
+}
+
+model Report {
+  id          String   @id @default(cuid())
+  locationId  String
+  location    Location @relation(fields: [locationId], references: [id])
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  reason      String?
+  createdAt   DateTime @default(now())
+}

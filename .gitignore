@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+dist
+.env
+.env*.local
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+prisma/dev.db
+prisma/dev.db-journal
+prisma/migrations/dev/
+.vercel
+*.zip
